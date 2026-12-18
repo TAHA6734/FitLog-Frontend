@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, useRef, useCallback } from 'react';
 import * as signalR from '@microsoft/signalr';
 import { useAuth } from './AuthContext';
+import { HUB_URL } from '../config';
 import { messageApi } from '../api/messageApi';
 
 const ChatContext = createContext(null);
@@ -34,7 +35,7 @@ const token = localStorage.getItem('accessToken');
 if (!token) return;
 
 const connection = new signalR.HubConnectionBuilder()
-.withUrl('https://localhost:7203/hubs/chat', {
+.withUrl(`${HUB_URL}/chat`, {
 accessTokenFactory: () => localStorage.getItem('accessToken'),
 })
 .withAutomaticReconnect()

@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, useRef, useCallback } f
 import * as signalR from '@microsoft/signalr';
 import { toast } from 'sonner';
 import { useAuth } from './AuthContext';
+import { HUB_URL } from '../config';
 import { notificationApi } from '../api/notificationApi';
 import { playAchievementSound } from '../utils/achievementSound';
 
@@ -50,7 +51,7 @@ const token = localStorage.getItem('accessToken');
 if (!token) return;
 
 const connection = new signalR.HubConnectionBuilder()
-.withUrl('https://localhost:7203/hubs/notifications', {
+.withUrl(`${HUB_URL}/notifications`, {
 accessTokenFactory: () => localStorage.getItem('accessToken'),
 })
 .withAutomaticReconnect()

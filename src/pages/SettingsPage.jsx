@@ -171,6 +171,8 @@ className="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 disabled:opacity
 {saving ? 'Kaydediliyor...' : 'Kaydet'}
 </button>
 
+{/* Ücretsiz premium anahtarı sadece geliştirme ortamında görünür (backend de sadece Development'ta kabul eder) */}
+{import.meta.env.DEV && (
 <div className="border-t border-slate-800 pt-4">
 <ToggleRow
 title="✨ Premium (Test Modu)"
@@ -181,6 +183,7 @@ accent="amber"
 />
 {premiumLoading && <p className="text-xs text-slate-500 mt-1.5">Güncelleniyor...</p>}
 </div>
+)}
 </div>
 );
 }

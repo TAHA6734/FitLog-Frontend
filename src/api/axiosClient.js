@@ -1,11 +1,21 @@
 import axios from 'axios';
+import { API_URL } from '../config';
 
 const axiosClient = axios.create({
-  baseURL: 'https://localhost:7203/api',
+  baseURL: API_URL,
   headers: {
     'Content-Type': 'application/json',
   },
 });
+
+const clearSessionAndRedirect = () => {
+  localStorage.removeItem('accessToken');
+  localStorage.removeItem('refreshToken');
+  localStorage.removeItem('user');
+  if (window.location.pathname !== '/login') {
+    window.location.href = '/login';
+  }
+};
 
 axiosClient.interceptors.request.use((config) => {
   const token = localStorage.getItem('accessToken');
@@ -15,34 +25,49 @@ axiosClient.interceptors.request.use((config) => {
   return config;
 });
 
+// Aynı anda birden fazla istek 401 alırsa tek bir refresh isteği yapılır.
+// Önceden her istek ayrı ayrı refresh deniyordu; backend refresh token'ı her
+// kullanımda yenilediği için ikinci istek eski token'la başarısız oluyor ve
+// kullanıcı sebepsiz yere çıkış yapmış oluyordu.
+let refreshPromise = null;
+
+const refreshAccessToken = async () => {
+  const refreshToken = localStorage.getItem('refreshToken');
+  if (!refreshToken) throw new Error('Refresh token yok');
+
+  const response = await axios.post(`${API_URL}/Auth/refresh-token`, JSON.stringify(refreshToken), {
+    headers: { 'Content-Type': 'application/json' },
+  });
+
+  localStorage.setItem('accessToken', response.data.accessToken);
+  localStorage.setItem('refreshToken', response.data.refreshToken);
+  return response.data.accessToken;
+};
+
 axiosClient.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
+    const isAuthEndpoint = originalRequest?.url?.startsWith('/Auth/');
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retry && !isAuthEndpoint) {
       originalRequest._retry = true;
 
-      const refreshToken = localStorage.getItem('refreshToken');
-      if (!refreshToken) {
-        localStorage.clear();
-        window.location.href = '/login';
+      if (!localStorage.getItem('refreshToken')) {
+        clearSessionAndRedirect();
         return Promise.reject(error);
       }
 
       try {
-        const response = await axios.post('https://localhost:7203/api/Auth/refresh-token', refreshToken, {
-          headers: { 'Content-Type': 'application/json' },
+        refreshPromise = refreshPromise || refreshAccessToken().finally(() => {
+          refreshPromise = null;
         });
+        const newAccessToken = await refreshPromise;
 
-        localStorage.setItem('accessToken', response.data.accessToken);
-        localStorage.setItem('refreshToken', response.data.refreshToken);
-
-        originalRequest.headers.Authorization = `Bearer ${response.data.accessToken}`;
+        originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
         return axiosClient(originalRequest);
       } catch {
-        localStorage.clear();
-        window.location.href = '/login';
+        clearSessionAndRedirect();
         return Promise.reject(error);
       }
     }
