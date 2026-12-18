@@ -39,7 +39,7 @@ const [provinces, setProvinces] = useState([]);
 const [loadingProvinces, setLoadingProvinces] = useState(true);
 
 const navigate = useNavigate();
-const { login, user } = useAuth();
+const { user } = useAuth();
 
 useEffect(() => {
 turkiyeApi.getProvinces()

@@ -22,7 +22,6 @@ unlike: (workoutId) => axiosClient.delete(`/Like/${workoutId}`),
 };
 
 export const commentApi = {
-add: (workoutId, content) => axiosClient.post(`/Comment/${workoutId}`, { content }),
 getForWorkout: (workoutId) => axiosClient.get(`/Comment/workout/${workoutId}`),
 delete: (commentId) => axiosClient.delete(`/Comment/${commentId}`),
 update:(commentId,content)=>axiosClient.put(`/Comment/${commentId}`,{content}),

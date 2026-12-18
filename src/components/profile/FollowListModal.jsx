@@ -180,7 +180,6 @@ followed
 };
 
 const isSearchMode = searchQuery.trim().length > 0;
-const displayList = isSearchMode ? searchResults : list;
 
 return (
 <AnimatePresence>

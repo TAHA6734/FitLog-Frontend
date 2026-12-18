@@ -15,7 +15,7 @@ const [newPassword, setNewPassword] = useState('');
 const [confirmPassword, setConfirmPassword] = useState('');
 const [error, setError] = useState('');
 const [loading, setLoading] = useState(false);
-const [timeLeft, setTimeLeft] = useState(60);
+const [timeLeft, setTimeLeft] = useState(180);
 
 const navigate = useNavigate();
 const digitRefs = useRef([]);
@@ -74,7 +74,7 @@ try {
 await authApi.forgotPassword(email);
 toast.success('Kod e-postana gönderildi.');
 setCodeDigits(['', '', '', '', '', '']);
-setTimeLeft(60);
+setTimeLeft(180);
 setStep(2);
 } catch (err) {
 const message = err.response?.data?.message || 'Bir hata oluştu.';
